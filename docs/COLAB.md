@@ -24,15 +24,19 @@ this guide are the same.
 
 ## One-time setup in Colab
 
-1. **Git repo URL.** Notebook 01 writes `$WORK/config.sh` with two placeholders.
-   Open it (Drive > MyDrive > tinyasr-zu > config.sh) and set `OUR_REPO_URL` to
-   your git repo (the one with this `colab/` folder). The notebook stops with a
-   clear message until you do this.
-2. **Hugging Face token (optional, for backups).** Get a token with write
-   access from huggingface.co/settings/tokens. In Colab, click the key icon on
-   the left, add a secret named `HF_TOKEN`, and paste the token. The notebooks
-   read it from Colab secrets. No token is written in any file in this repo.
-3. **Backup repo name.** In `config.sh`, set `HF_REPO` to
+1. **Git repo URL.** The code is in the private repo
+   `https://github.com/titidintsako-bit/zulu-speech-model`. Notebook 01 writes
+   `$WORK/config.sh` with `OUR_REPO_URL` already set to this URL. You do not
+   need to edit it.
+2. **GitHub read token (needed to clone the private repo).** Get a token with
+   read access to this repo from github.com/settings/tokens. In Colab, click
+   the key icon on the left, add a secret named `GH_TOKEN`, and paste the
+   token. The notebook reads it from Colab secrets and never prints it. No
+   token is written in any file in this repo.
+3. **Hugging Face token (optional, for backups).** Get a token with write
+   access from huggingface.co/settings/tokens. In Colab, add a secret named
+   `HF_TOKEN` and paste the token.
+4. **Backup repo name.** In `config.sh`, set `HF_REPO` to
    `<your-hf-account>/tinyasr-zu`. The notebooks create it as a **private**
    repo on the first backup. If you leave the placeholder, backups print
    `SKIPPED: ...` and the rest still runs.
@@ -46,23 +50,30 @@ this guide are the same.
 | `colab/03_finetune.ipynb` | Fine-tune 200 steps with resume support | depends on the GPU |
 | `colab/04_evaluate_export.ipynb` | Build the Rust tool, export `zu.tzf.gz`, run it, score WER and CER | 5 to 15 min |
 
-Each notebook starts with two cells: mount Drive, then read `HF_TOKEN` from
-Colab secrets. Run them first after every cut session.
+Each notebook starts with two cells: mount Drive, then read `HF_TOKEN` and
+`GH_TOKEN` from Colab secrets. Run them first after every cut session.
 
 ## 01 Setup
 
 Open `colab/01_setup.ipynb`. Run the cells from top to bottom.
 
 1. Check the GPU and mount Drive.
-2. Edit `config.sh` when the config cell asks, then run the config cell again.
+2. Run the config cell. `OUR_REPO_URL` is already set to the repo URL.
 3. Clone or update the repo:
 
 ```bash
+if [ -f /content/.gh_token ]; then
+  CLONE_URL="https://x-access-token:$(cat /content/.gh_token)@github.com/titidintsako-bit/zulu-speech-model.git"
+else
+  CLONE_URL="$OUR_REPO_URL"
+fi
 if [ -d "$REPO/.git" ]; then
+  git -C "$REPO" remote set-url origin "$CLONE_URL"
   git -C "$REPO" pull --ff-only
 else
-  git clone "$OUR_REPO_URL" "$REPO"
+  git clone "$CLONE_URL" "$REPO"
 fi
+git -C "$REPO" remote set-url origin "$OUR_REPO_URL"
 ls "$REPO/colab"
 ```
 
