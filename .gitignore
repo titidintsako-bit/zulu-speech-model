@@ -1,0 +1,14 @@
+# Fetched upstream code, checkpoints and data (recreate with `make fetch`)
+upstream/
+data/
+exports/
+exp/
+models/
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+
+# Rust
+target/
