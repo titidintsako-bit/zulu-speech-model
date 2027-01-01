@@ -62,6 +62,9 @@ make dry-run      # print the exact fine-tune command, train nothing
 make eval-selftest  # test the WER/CER script on two fake samples
 ```
 
+No local GPU? Start on free Google Colab with the notebooks in `colab/`.
+Read `docs/COLAB.md` first.
+
 Read `make dry-run` output before any real run. It shows the exact command.
 Nothing trains until we remove `--dry-run`.
 
@@ -76,6 +79,8 @@ Nothing trains until we remove `--dry-run`.
 | `scripts/dry_run_finetune.sh` | Runs the documented fine-tune command with `--dry-run` |
 | `scripts/eval_wer_cer.py` | Scores a folder of wav/txt pairs with WER and CER |
 | `rust/tinyasr-cli/` | Small Rust command-line tool to run a `.tzf` model |
+| `docs/COLAB.md` | How to run the work on free Google Colab (T4, 16 GB) |
+| `colab/` | Four Colab notebooks (setup, tokenizer, fine-tune, evaluate/export) and their helper scripts |
 | `Makefile` | Short names for the commands above |
 
 ## Glossary

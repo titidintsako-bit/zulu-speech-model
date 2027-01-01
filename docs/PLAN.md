@@ -122,6 +122,17 @@ runtime (see `rust/tinyasr-cli/`).
    checkpoint must be a multi-language one. This must be tested before stage
    (d). The dry-run uses the `bn` tokenizer path only to show the command
    shape.
+   Found in January 2027 by reading `upstream/TinyASR/train/support/v5tok.py`:
+   it loads each language block from `{TOK_DIR}/<lang>/tokenizer.model` and
+   asserts the piece size equals `V5_TOK_SIZE` (1024). The released `bn`
+   checkpoint stores its tokenizer as
+   `checkpoints/float32/bn/tokenizer/tok_bn/tokenizer.model`, so its
+   directory name does not match its language code (`bn`). To reuse that
+   tokenizer you need `V5_TOK_ALIAS="bn:tok_bn"`; a new isiZulu tokenizer
+   must sit at `{TOK_DIR}/zu/tokenizer.model`. Multi-language checkpoints
+   use language-code folders (`en`, `ru`, `uk`) or `tok_germanic` for
+   `nl-sv-no-da-is-af`. The 10-step load test in `colab/02_tokenizer.ipynb`
+   tests this open gap on a free Colab T4.
 3. **Which starting checkpoint?** The documented example uses `bn` (original
    float32, single language, Zapformer v10). `nl-sv-no-da-is-af` is
    dequantized (needs `--partial-init`). The docs do not say which base
@@ -137,3 +148,8 @@ runtime (see `rust/tinyasr-cli/`).
    (truncated in the page we read).
 6. **This sandbox** has Python 3.12 and ffmpeg, but no Rust toolchain and no
    GPU. `make check` reports what a machine has.
+7. **Colab notebooks** in `colab/` and `docs/COLAB.md` are written but not
+   run end to end: there is no Colab account and no GPU here. Local tests
+   cover the helper scripts, tokenizer training, recipe copy and the
+   fine-tune command print (fresh and resume). The load test, the T4
+   fine-tune, the export and the Rust CLI run are untested.
